@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Night Rose Garden</title>
+<style>
+  :root {
+    --void: #0a0a0a;
+    --line: #f5f5f0;
+    --rose: #d1273f;
+    --rose-dark: #8f1626;
+    --leaf: #f5f5f0;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    background: var(--void);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+
+  .scene {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .sky {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: var(--line);
+    border-radius: 50%;
+    animation: twinkle 3.5s ease-in-out infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; }
+    50% { opacity: 0.9; }
+  }
+
+  .sparkle {
+    position: absolute;
+    animation: pulse-sparkle 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-sparkle {
+    0%, 100% { opacity: 0.4; transform: scale(0.85) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.1) rotate(8deg); }
+  }
+
+  .moon {
+    position: absolute;
+    top: 8vh;
+    left: 8vw;
+    width: clamp(140px, 22vw, 260px);
+    filter: drop-shadow(0 0 18px rgba(245,245,240,0.35));
+    animation: glow 5s ease-in-out infinite;
+  }
+
+  @keyframes glow {
+    0%, 100% { filter: drop-shadow(0 0 12px rgba(245,245,240,0.25)); }
+    50% { filter: drop-shadow(0 0 26px rgba(245,245,240,0.5)); }
+  }
+
+  .garden-row {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    z-index: 2;
+    padding: 0 2vw;
+  }
+
+  .rose-plant {
+    position: relative;
+    width: clamp(90px, 13vw, 170px);
+    transform-origin: bottom center;
+    animation: sway 6s ease-in-out infinite;
+  }
+
+  .rose-plant:nth-child(2n) { animation-duration: 7.2s; animation-delay: -1.4s; }
+  .rose-plant:nth-child(3n) { animation-duration: 5s; animation-delay: -2.6s; }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg); }
+  }
+
+  .rose-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    opacity: 0;
+    animation: rise 2s ease-out forwards;
+    filter: drop-shadow(0 0 6px rgba(209,39,63,0.35));
+  }
+
+  .rose-plant:nth-child(1) .rose-svg { animation-delay: 0.1s; }
+  .rose-plant:nth-child(2) .rose-svg { animation-delay: 0.6s; }
+  .rose-plant:nth-child(3) .rose-svg { animation-delay: 0.3s; }
+  .rose-plant:nth-child(4) .rose-svg { animation-delay: 0.9s; }
+  .rose-plant:nth-child(5) .rose-svg { animation-delay: 0.45s; }
+
+  @keyframes rise {
+    0% { opacity: 0; transform: translateY(30px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .butterfly {
+    position: absolute;
+    animation: flutter 3s ease-in-out infinite;
+    transform-origin: center;
+  }
+
+  @keyframes flutter {
+    0%, 100% { transform: translate(0,0) rotate(-4deg); }
+    25% { transform: translate(4px,-10px) rotate(6deg); }
+    50% { transform: translate(-3px,-16px) rotate(-8deg); }
+    75% { transform: translate(3px,-6px) rotate(4deg); }
+  }
+
+  .wing {
+    animation: wingflap 0.5s ease-in-out infinite alternate;
+    transform-origin: center;
+  }
+
+  @keyframes wingflap {
+    0% { transform: scaleX(1); }
+    100% { transform: scaleX(0.6); }
+  }
+
+  footer {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    color: var(--line);
+    opacity: 0.35;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    padding: 4vh 0 3vh;
+  }
+</style>
+</head>
+<body>
+
+<div class="scene" id="scene">
+
+  <!-- Moon -->
+  <svg class="moon" viewBox="0 0 200 200" fill="none">
+    <path d="M130 20 C 80 20, 40 60, 40 110 C 40 160, 80 195, 130 195 C 105 175, 90 145, 90 108 C 90 70, 105 40, 130 20 Z"
+          fill="var(--line)"/>
+  </svg>
+
+  <div class="garden-row" id="garden"></div>
+</div>
+
+<footer>&mdash; from Gooni to Jayanti &mdash;</footer>
+
+<script>
+  const scene = document.getElementById('scene');
+  const garden = document.getElementById('garden');
+
+  // Scatter background stars
+  for (let i = 0; i < 55; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 65 + '%';
+    s.style.animationDelay = (Math.random() * 3.5) + 's';
+    scene.appendChild(s);
+  }
+
+  // Four-point sparkle SVG generator
+  function sparkleSVG(size) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none">
+      <path d="M20 0 L23 17 L40 20 L23 23 L20 40 L17 23 L0 20 L17 17 Z" fill="var(--line)"/>
+    </svg>`;
+  }
+
+  const sparklePositions = [
+    {top: '10%', left: '68%', size: 34},
+    {top: '18%', left: '80%', size: 48},
+    {top: '30%', left: '72%', size: 30},
+    {top: '38%', left: '85%', size: 22},
+    {top: '8%', left: '55%', size: 20}
+  ];
+
+  sparklePositions.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'sparkle';
+    el.style.top = p.top;
+    el.style.left = p.left;
+    el.style.animationDelay = (i * 0.5) + 's';
+    el.innerHTML = sparkleSVG(p.size);
+    scene.appendChild(el);
+  });
+
+  // Rose line-art SVG (single continuous-line style, white stroke, no fill)
+  function roseSVG() {
+    return `
+    <svg class="rose-svg" viewBox="0 0 160 260" fill="none">
+      <!-- stem -->
+      <path d="M80 260 C 78 220, 84 190, 80 165" stroke="var(--line)" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- leaves -->
+      <path d="M80 210 C 55 205, 35 190, 25 205 C 32 222, 55 226, 80 216 Z" stroke="var(--line)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M80 180 C 105 172, 122 156, 132 170 C 124 188, 102 193, 80 186 Z" stroke="var(--line)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M45 210 C 45 205, 50 200, 55 202" stroke="var(--line)" stroke-width="1.4"/>
+      <path d="M115 175 C 115 170, 110 165, 105 167" stroke="var(--line)" stroke-width="1.4"/>
+      <!-- bloom: layered rose, red fill with dark ink outline -->
+      <g transform="translate(80,95)">
+        <path d="M-42,10 C-48,-16 -26,-40 0,-42 C-2,-30 -16,-20 -24,-6 C-32,4 -36,10 -42,10 Z" fill="var(--rose)" stroke="#1a0a0d" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M42,10 C48,-16 26,-40 0,-42 C2,-30 16,-20 24,-6 C32,4 36,10 42,10 Z" fill="var(--rose)" stroke="#1a0a0d" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M-32,28 C-40,6 -20,-10 2,-12 C4,0 -6,10 -14,20 C-22,30 -26,32 -32,28 Z" fill="var(--rose)" stroke="#1a0a0d" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M32,28 C40,6 20,-10 -2,-12 C-4,0 6,10 14,20 C22,30 26,32 32,28 Z" fill="var(--rose)" stroke="#1a0a0d" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M-18,6 C-24,-16 -8,-34 12,-38 C22,-32 24,-18 18,-4 C10,12 -6,16 -18,6 Z" fill="var(--rose-dark)" stroke="#1a0a0d" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M-10,-2 C-14,-18 -2,-30 12,-32 C18,-26 18,-14 12,-4 C6,6 -4,4 -10,-2 Z" fill="var(--rose)" stroke="#1a0a0d" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M0,-14 C4,-20 10,-20 12,-14 C10,-8 2,-8 0,-14 Z" fill="var(--rose-dark)" stroke="#1a0a0d" stroke-width="1.3" stroke-linejoin="round"/>
+      </g>
+    </svg>`;
+  }
+
+  const roseCount = 6;
+  for (let i = 0; i < roseCount; i++) {
+    const plant = document.createElement('div');
+    plant.className = 'rose-plant';
+    plant.innerHTML = roseSVG();
+    garden.appendChild(plant);
+  }
+
+  // Butterfly SVG generator (simple line-art wings)
+  function butterflySVG(size) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 60 50" fill="none">
+      <line x1="30" y1="8" x2="30" y2="42" stroke="var(--line)" stroke-width="1.6"/>
+      <g class="wing">
+        <path d="M30 15 C 15 5, 2 10, 4 22 C 8 32, 22 30, 30 22 Z" stroke="var(--line)" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M30 26 C 18 24, 8 32, 12 40 C 18 46, 28 40, 30 32 Z" stroke="var(--line)" stroke-width="1.4" stroke-linejoin="round"/>
+      </g>
+      <g class="wing">
+        <path d="M30 15 C 45 5, 58 10, 56 22 C 52 32, 38 30, 30 22 Z" stroke="var(--line)" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M30 26 C 42 24, 52 32, 48 40 C 42 46, 32 40, 30 32 Z" stroke="var(--line)" stroke-width="1.4" stroke-linejoin="round"/>
+      </g>
+    </svg>`;
+  }
+
+  const butterflySpots = [
+    {top: '52%', left: '10%', size: 30, delay: 0},
+    {top: '48%', left: '25%', size: 22, delay: 0.6},
+    {top: '55%', left: '42%', size: 28, delay: 1.1},
+    {top: '50%', left: '60%', size: 24, delay: 0.3},
+    {top: '46%', left: '77%', size: 30, delay: 0.9},
+    {top: '58%', left: '88%', size: 20, delay: 1.4}
+  ];
+
+  butterflySpots.forEach(b => {
+    const el = document.createElement('div');
+    el.className = 'butterfly';
+    el.style.top = b.top;
+    el.style.left = b.left;
+    el.style.animationDelay = b.delay + 's';
+    el.innerHTML = butterflySVG(b.size);
+    scene.appendChild(el);
+  });
+</script>
+
+</body>
+</html>
